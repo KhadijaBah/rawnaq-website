@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تدريب الحروف - خط</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy-800: #1e3a8a;
+            --navy-600: #2563eb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        
+        .script-kufic {
+            font-family: 'Amiri', serif;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+        
+        .script-thuluth {
+            font-family: 'Amiri', serif;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        
+        .script-naskh {
+            font-family: 'Amiri', serif;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+        
+        .script-diwani {
+            font-family: 'Amiri', serif;
+            font-weight: 700;
+            font-style: italic;
+        }
+        
+        .script-ruqah {
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+        }
+        
+        .script-persian {
+            font-family: 'Amiri', serif;
+            font-weight: 400;
+            font-style: italic;
+        }
+        
+        #drawingCanvas {
+            border: 3px dashed #d1d5db;
+            border-radius: 12px;
+            background: white;
+            cursor: crosshair;
+            transition: all 0.3s ease;
+        }
+        
+        #drawingCanvas:hover {
+            border-color: #2563eb;
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.2);
+        }
+        
+        .brush-control {
+            transition: all 0.3s ease;
+        }
+        
+        .brush-control:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .target-letter {
+            position: relative;
+            color: #e5e7eb;
+            font-size: 8rem;
+            line-height: 1;
+            user-select: none;
+            pointer-events: none;
+        }
+        
+        .feedback {
+            position: fixed;
+            top: 100px;
+            right: 50%;
+            transform: translateX(50%);
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .feedback.show {
+            opacity: 1;
+            transform: translateX(50%) translateY(10px);
+        }
+        
+        .feedback.success {
+            background-color: #10b981;
+        }
+        
+        .feedback.error {
+            background-color: #ef4444;
+        }
+        
+        .feedback.info {
+            background-color: #3b82f6;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            transition: width 0.5s ease;
+        }
+        
+        .notification {
+            min-width: 300px;
+        }
+        
+        .notification.success {
+            border-left: 4px solid #10b981;
+        }
+        
+        .notification.error {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .notification.info {
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .modal {
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal-content {
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white/90 backdrop-blur-md shadow-lg fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <img src="resources/logo.png" alt="خط" class="h-10 w-10 mr-3">
+                    <span class="text-xl font-bold text-navy-800 script-thuluth">خط</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-600 hover:text-navy-600 font-medium transition-colors">الرئيسية</a>
+                    <a href="scripts.html" class="text-gray-600 hover:text-navy-600 font-medium transition-colors">اختيار الخط</a>
+                    <a href="education.html" class="text-gray-600 hover:text-navy-600 font-medium transition-colors">عن الخط العربي</a>
+                    <a href="gallery.html" class="text-gray-600 hover:text-navy-600 font-medium transition-colors">المعرض</a>
+                    <a href="account.html" class="text-gray-600 hover:text-navy-600 font-medium transition-colors">حسابي</a>
+                </div>
+                
+                <button id="menuToggle" class="md:hidden p-2 rounded-md text-gray-600 hover:text-navy-800">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="index.html" class="block px-3 py-2 text-gray-600 hover:text-navy-800">الرئيسية</a>
+                <a href="scripts.html" class="block px-3 py-2 text-gray-600 hover:text-navy-800">اختيار الخط</a>
+                <a href="education.html" class="block px-3 py-2 text-gray-600 hover:text-navy-800">عن الخط العربي</a>
+                <a href="gallery.html" class="block px-3 py-2 text-gray-600 hover:text-navy-800">المعرض</a>
+                <a href="account.html" class="block px-3 py-2 text-gray-600 hover:text-navy-800">حسابي</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-navy-800 mb-4 script-thuluth">
+                    تدريب الحروف - <span id="currentScriptName">الخط النسخ</span>
+                </h1>
+                <p class="text-lg text-gray-600">
+                    ارسم الحرف التالي على اللوحة الرقمية واتبع التعليمات للحصول على أفضل النتائج
+                </p>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-navy-800">التقدم</h3>
+                    <span class="text-sm text-gray-600">
+                        الحرف <span id="currentLetterIndex">1</span> من <span id="totalLetters">28</span>
+                    </span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 3.57%"></div>
+                </div>
+                <div class="flex justify-between text-sm text-gray-600 mt-2">
+                    <span>ابدأ بالتدريب</span>
+                    <span>اكمل جميع الحروف</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Drawing Canvas Section -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <div class="text-center mb-6">
+                            <h3 class="text-2xl font-bold text-navy-800 mb-2">الحرف المطلوب</h3>
+                            <div class="relative h-32 flex items-center justify-center bg-gray-50 rounded-xl">
+                                <span id="targetLetter" class="target-letter script-naskh">ا</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2">ارسم فوق الحرف باللون المحدد</p>
+                        </div>
+                        
+                        <div class="relative">
+                            <canvas id="drawingCanvas" width="600" height="400" class="w-full"></canvas>
+                            
+                            <!-- Drawing instructions overlay -->
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                <div class="bg-white/90 rounded-lg p-4 text-center opacity-0 transition-opacity duration-300" id="drawingInstructions">
+                                    <p class="text-navy-800 font-bold">ابدأ بالرسم من الأعلى إلى الأسفل</p>
+                                    <p class="text-sm text-gray-600">اتبع اتجاه الحرف بدقة</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Canvas Controls -->
+                        <div class="flex flex-wrap justify-center gap-4 mt-6">
+                            <button onclick="clearCanvas()" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium">
+                                مسح اللوحة
+                            </button>
+                            <button onclick="retryLetter()" id="retryLetter" class="px-6 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors font-medium">
+                                حاول مرة أخرى
+                            </button>
+                            <button onclick="nextLetter()" id="nextLetter" class="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors font-medium">
+                                التالي
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls Panel -->
+                <div class="space-y-6">
+                    <!-- Brush Controls -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-navy-800 mb-4">أدوات الرسم</h3>
+                        
+                        <!-- Brush Type -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">نوع الفرشاة</label>
+                            <select id="brushType" class="brush-control w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-600 focus:border-transparent">
+                                <option value="qalam">قلم الخط العربي (Qalam)</option>
+                                <option value="flat">فرشاة مسطحة</option>
+                                <option value="pointed">فرشاة مدببة</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Brush Size -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                حجم الفرشاة: <span id="brushSizeValue">5</span>px
+                            </label>
+                            <input type="range" id="brushSize" min="1" max="20" value="5" 
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        
+                        <!-- Brush Color -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">لون الحبر</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button class="color-btn w-8 h-8 rounded-full bg-navy-800 border-2 border-transparent hover:border-gray-400 transition-colors" data-color="#1e3a8a"></button>
+                                <button class="color-btn w-8 h-8 rounded-full bg-black border-2 border-transparent hover:border-gray-400 transition-colors" data-color="#000000"></button>
+                                <button class="color-btn w-8 h-8 rounded-full bg-red-800 border-2 border-transparent hover:border-gray-400 transition-colors" data-color="#991b1b"></button>
+                                <button class="color-btn w-8 h-8 rounded-full bg-green-800 border-2 border-transparent hover:border-gray-400 transition-colors" data-color="#166534"></button>
+                                <button class="color-btn w-8 h-8 rounded-full bg-purple-800 border-2 border-transparent hover:border-gray-400 transition-colors" data-color="#7c2d12"></button>
+                            </div>
+                            <input type="color" id="brushColor" value="#1e3a8a" class="mt-2 w-full h-10 rounded-lg cursor-pointer">
+                        </div>
+                        
+                        <!-- Brush Opacity -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                الشفافية: <span id="brushOpacityValue">100</span>%
+                            </label>
+                            <input type="range" id="brushOpacity" min="10" max="100" value="100" 
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Current Letter Info -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-navy-800 mb-4">معلومات الحرف</h3>
+                        <div class="text-center">
+                            <div class="text-6xl font-bold text-navy-800 mb-4 script-naskh" id="currentLetter">ا</div>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">الاسم:</span>
+                                    <span class="font-medium" id="letterName">الألف</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">النطق:</span>
+                                    <span class="font-medium" id="letterPronunciation">أ</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">الموقع:</span>
+                                    <span class="font-medium" id="letterPosition">مقطع</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Tips -->
+                    <div class="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-2xl p-6">
+                        <h3 class="text-lg font-bold text-navy-800 mb-3">💡 نصائح سريعة</h3>
+                        <ul class="space-y-2 text-sm text-gray-700">
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>ابدأ بالضغط بخفة وازداد تدريجياً</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>اتبع اتجاه الحرف من الأعلى للأسفل</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>ركّز على التناسق والتناسب</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>استخدم الفرشاة المناسبة لكل جزء</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Feedback Display -->
+    <div id="feedback" class="feedback"></div>
+
+    <!-- Completion Modal -->
+    <div id="completionModal" class="hidden fixed inset-0 bg-black/50 modal flex items-center justify-center z-50">
+        <div class="modal-content bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8 text-center">
+            <div class="text-6xl mb-4">🎉</div>
+            <h3 class="text-2xl font-bold text-navy-800 mb-4 script-thuluth">مبروك!</h3>
+            <p class="text-gray-600 mb-6">
+                لقد أكملت تدريب جميع الحروف بنجاح. الآن يمكنك الانتقال إلى مرحلة تدريب الكلمات.
+            </p>
+            <button id="continueToWords" class="w-full bg-green-500 text-white py-3 rounded-lg font-bold hover:bg-green-600 transition-colors">
+                انتقل إلى تدريب الكلمات
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-navy-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-6">
+                    <img src="resources/logo.png" alt="خط" class="h-12 w-12 mr-3">
+                    <span class="text-2xl font-bold script-thuluth">خط</span>
+                </div>
+                <p class="text-gray-300 mb-6">
+                    منصة تعليم الخط العربي - حيث يلتقي التقليد بالتكنولوجيا
+                </p>
+                <div class="border-t border-gray-600 pt-6">
+                    <p class="text-gray-400">
+                        © 2024 منصة خط. جميع الحقوق محفوظة. تصميم: خديجة، سارة، مرام، حنان، عبق
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Additional letter training specific functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update brush size display
+            const brushSize = document.getElementById('brushSize');
+            const brushSizeValue = document.getElementById('brushSizeValue');
+            brushSize.addEventListener('input', function() {
+                brushSizeValue.textContent = this.value;
+            });
+            
+            // Update brush opacity display
+            const brushOpacity = document.getElementById('brushOpacity');
+            const brushOpacityValue = document.getElementById('brushOpacityValue');
+            brushOpacity.addEventListener('input', function() {
+                brushOpacityValue.textContent = this.value;
+            });
+            
+            // Color button handlers
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const color = this.dataset.color;
+                    document.getElementById('brushColor').value = color;
+                    currentBrush.color = color;
+                    
+                    // Update active state
+                    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('ring-2', 'ring-navy-600'));
+                    this.classList.add('ring-2', 'ring-navy-600');
+                });
+            });
+            
+            // Initialize current script display
+            const currentScript = localStorage.getItem('selectedScript') || 'naskh';
+            const scriptNames = {
+                'kufic': 'الخط الكوفي',
+                'thuluth': 'خط الثلث',
+                'naskh': 'خط النسخ',
+                'ruqah': 'خط الرقعة',
+                'diwani': 'الخط الديواني',
+                'persian': 'الخط الفارسي'
+            };
+            
+            document.getElementById('currentScriptName').textContent = scriptNames[currentScript];
+            
+            // Update letter info
+            updateLetterInfo();
+        });
+        
+        function updateLetterInfo() {
+            const lettersInfo = {
+                'ا': { name: 'الألف', pronunciation: 'أ', position: 'مقطع' },
+                'ب': { name: 'الباء', pronunciation: 'ب', position: 'مقطع' },
+                'ت': { name: 'التاء', pronunciation: 'ت', position: 'مقطع' },
+                'ث': { name: 'الثاء', pronunciation: 'ث', position: 'مقطع' },
+                'ج': { name: 'الجيم', pronunciation: 'ج', position: 'مقطع' },
+                'ح': { name: 'الحاء', pronunciation: 'ح', position: 'مقطع' },
+                'خ': { name: 'الخاء', pronunciation: 'خ', position: 'مقطع' }
+            };
+            
+            const currentLetter = document.getElementById('currentLetter').textContent;
+            const info = lettersInfo[currentLetter] || { name: 'الحرف', pronunciation: currentLetter, position: 'مقطع' };
+            
+            document.getElementById('letterName').textContent = info.name;
+            document.getElementById('letterPronunciation').textContent = info.pronunciation;
+            document.getElementById('letterPosition').textContent = info.position;
+        }
+    </script>
+</body>
+</html>

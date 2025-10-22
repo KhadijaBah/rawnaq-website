@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عن الخط العربي - خط</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy-800: #1e3a8a;
+            --navy-600: #2563eb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        
+        .script-kufic {
+            font-family: 'Amiri', serif;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+        
+        .script-thuluth {
+            font-family: 'Amiri', serif;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        
+        .script-naskh {
+            font-family: 'Amiri', serif;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+        
+        .script-diwani {
+            font-family: 'Amiri', serif;
+            font-weight: 700;
+            font-style: italic;
+        }
+        
+        .script-ruqah {
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+        }
+        
+        .script-persian {
+            font-family: 'Amiri', serif;
+            font-weight: 400;
+            font-style: italic;
+        }
+        
+        .timeline-item {
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .letter-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .letter-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .letter-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .letter-display {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            line-height: 1;
+        }
+        
+        .notification {
+            min-width: 300px;
+        }
+        
+        .notification.success {
+            border-left: 4px solid #10b981;
+        }
+        
+        .notification.error {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .notification.info {
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white/90 backdrop-blur-md shadow-lg fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <img src="resources/logo.png" alt="خط" class="h-10 w-10 mr-3">
+                    <span class="text-xl font-bold text-navy-800 script-thuluth">خط</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-600 hover:text-navy-600 font-medium transition-colors">الرئيسية</a>
+                    <a href="scripts.html" class="text-gray-600 hover:text-navy-600 font-medium transition-colors">اختيار الخط</a>
+                    <a href="education.html" class="text-navy-800 hover:text-navy-600 font-medium transition-colors">عن الخط العربي</a>
+                    <a href="gallery.html" class="text-gray-600 hover:text-navy-600 font-medium transition-colors">المعرض</a>
+                    <a href="account.html" class="text-gray-600 hover:text-navy-600 font-medium transition-colors">حسابي</a>
+                </div>
+                
+                <button id="menuToggle" class="md:hidden p-2 rounded-md text-gray-600 hover:text-navy-800">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="index.html" class="block px-3 py-2 text-gray-600 hover:text-navy-800">الرئيسية</a>
+                <a href="scripts.html" class="block px-3 py-2 text-gray-600 hover:text-navy-800">اختيار الخط</a>
+                <a href="education.html" class="block px-3 py-2 text-navy-800 font-medium">عن الخط العربي</a>
+                <a href="gallery.html" class="block px-3 py-2 text-gray-600 hover:text-navy-800">المعرض</a>
+                <a href="account.html" class="block px-3 py-2 text-gray-600 hover:text-navy-800">حسابي</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-12">
+        <!-- Hero Section -->
+        <section class="mb-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h1 class="text-4xl md:text-5xl font-bold text-navy-800 mb-6 script-thuluth">
+                        عالم الخط العربي
+                    </h1>
+                    <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                        اكتشف تاريخ الخط العربي العريق، وتعرف على أنواعه المختلفة وخصائصها الفريدة، وامتداداتها الثقافية عبر العصور
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Timeline -->
+        <section class="mb-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-navy-800 mb-12 text-center script-thuluth">تاريخ الخط العربي</h2>
+                
+                <div class="space-y-8">
+                    <!-- Era 1: Pre-Islamic -->
+                    <div class="timeline-item bg-white rounded-2xl shadow-lg p-8">
+                        <div class="flex flex-col md:flex-row items-center gap-8">
+                            <div class="md:w-1/3 text-center">
+                                <div class="text-4xl font-bold text-navy-800 mb-2 script-kufic">٥٠٠م</div>
+                                <h3 class="text-xl font-bold text-navy-800 mb-2">قبل الإسلام</h3>
+                                <div class="w-16 h-1 bg-navy-600 mx-auto"></div>
+                            </div>
+                            <div class="md:w-2/3">
+                                <p class="text-gray-600 leading-relaxed mb-4">
+                                    نشأت الكتابة العربية من النبطية، وهي نفسها متفرعة من الآرامية. كانت تُكتب بشكل أفقي وكانت الحروف متصلة ببعضها البعض.
+                                </p>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h4 class="font-bold text-navy-800 mb-2">الخصائص:</h4>
+                                    <ul class="text-sm text-gray-600 space-y-1">
+                                        <li>• كتابة أفقية من اليمين لليسار</li>
+                                        <li>• حروف متصلة ببعضها</li>
+                                        <li>• تأثير واضح من اللغات السامية</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Era 2: Early Islamic -->
+                    <div class="timeline-item bg-white rounded-2xl shadow-lg p-8">
+                        <div class="flex flex-col md:flex-row items-center gap-8">
+                            <div class="md:w-1/3 text-center">
+                                <div class="text-4xl font-bold text-navy-800 mb-2 script-kufic">٦٠٠م</div>
+                                <h3 class="text-xl font-bold text-navy-800 mb-2">العصر الإسلامي المبكر</h3>
+                                <div class="w-16 h-1 bg-navy-600 mx-auto"></div>
+                            </div>
+                            <div class="md:w-2/3">
+                                <p class="text-gray-600 leading-relaxed mb-4">
+                                    مع ظهور الإسلام، تطورت الكتابة العربية بشكل كبير. ظهر الخط الكوفي كأول خط رسمي للقرآن الكريم، وتميز بزواياه الحادة وأشكاله الهندسية.
+                                </p>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h4 class="font-bold text-navy-800 mb-2">الإنجازات:</h4>
+                                    <ul class="text-sm text-gray-600 space-y-1">
+                                        <li>• تدوين القرآن الكريم</li>
+                                        <li>• تطور الخط الكوفي</li>
+                                        <li>• إضافة النقط والتشكيل</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Era 3: Golden Age -->
+                    <div class="timeline-item bg-white rounded-2xl shadow-lg p-8">
+                        <div class="flex flex-col md:flex-row items-center gap-8">
+                            <div class="md:w-1/3 text-center">
+                                <div class="text-4xl font-bold text-navy-800 mb-2 script-kufic">٨٠٠م</div>
+                                <h3 class="text-xl font-bold text-navy-800 mb-2">العصر العباسي الذهبي</h3>
+                                <div class="w-16 h-1 bg-navy-600 mx-auto"></div>
+                            </div>
+                            <div class="md:w-2/3">
+                                <p class="text-gray-600 leading-relaxed mb-4">
+                                    ازدهرت الخطاطة في العصر العباسي، حيث ظهرت أنماط جديدة مثل النسخ والثلث. تطورت الخطاطة إلى فن مستقل بقواعده وأسسه.
+                                </p>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h4 class="font-bold text-navy-800 mb-2">الابتكارات:</h4>
+                                    <ul class="text-sm text-gray-600 space-y-1">
+                                        <li>• ظهور خط النسخ</li>
+                                        <li>• تطور خط الثلث</li>
+                                        <li>• إنشاء مدارس الخطاطة</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Era 4: Ottoman -->
+                    <div class="timeline-item bg-white rounded-2xl shadow-lg p-8">
+                        <div class="flex flex-col md:flex-row items-center gap-8">
+                            <div class="md:w-1/3 text-center">
+                                <div class="text-4xl font-bold text-navy-800 mb-2 script-kufic">١٥٠٠م</div>
+                                <h3 class="text-xl font-bold text-navy-800 mb-2">العصر العثماني</h3>
+                                <div class="w-16 h-1 bg-navy-600 mx-auto"></div>
+                            </div>
+                            <div class="md:w-2/3">
+                                <p class="text-gray-600 leading-relaxed mb-4">
+                                    في العصر العثماني، ظهر الخط الديواني كخط رسمي للدولة، وتميز بجماله وزخرفته. كما تطور الخط الفارسي في بلاد فارس.
+                                </p>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h4 class="font-bold text-navy-800 mb-2">التطورات:</h4>
+                                    <ul class="text-sm text-gray-600 space-y-1">
+                                        <li>• ظهور الخط الديواني</li>
+                                        <li>• تطور الخط الفارسي</li>
+                                        <li>• استخدام الخط في التشريفات</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scripts Comparison -->
+        <section class="mb-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-navy-800 mb-12 text-center script-thuluth">مقارنة بين أنواع الخطوط</h2>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h3 class="text-2xl font-bold text-navy-800 mb-8 text-center">شكل الحرف "عين" في مختلف الخطوط</h3>
+                    
+                    <div class="letter-comparison">
+                        <div class="letter-card">
+                            <div class="letter-display script-kufic">ع</div>
+                            <h4 class="font-bold text-navy-800">الكوفي</h4>
+                            <p class="text-sm text-gray-600">زاوي وهندسي</p>
+                        </div>
+                        
+                        <div class="letter-card">
+                            <div class="letter-display script-thuluth">ع</div>
+                            <h4 class="font-bold text-navy-800">الثلث</h4>
+                            <p class="text-sm text-gray-600">منساب وطويل</p>
+                        </div>
+                        
+                        <div class="letter-card">
+                            <div class="letter-display script-naskh">ع</div>
+                            <h4 class="font-bold text-navy-800">النسخ</h4>
+                            <p class="text-sm text-gray-600">واضح ومتوازن</p>
+                        </div>
+                        
+                        <div class="letter-card">
+                            <div class="letter-display script-ruqah">ع</div>
+                            <h4 class="font-bold text-navy-800">الرقعة</h4>
+                            <p class="text-sm text-gray-600">بسيط وسريع</p>
+                        </div>
+                        
+                        <div class="letter-card">
+                            <div class="letter-display script-diwani">ع</div>
+                            <h4 class="font-bold text-navy-800">الديواني</h4>
+                            <p class="text-sm text-gray-600">متشابك وزخرفي</p>
+                        </div>
+                        
+                        <div class="letter-card">
+                            <div class="letter-display script-persian">ع</div>
+                            <h4 class="font-bold text-navy-800">الفارسي</h4>
+                            <p class="text-sm text-gray-600">مائل ومنساب</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cultural Significance -->
+        <section class="mb-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-navy-800 mb-12 text-center script-thuluth">الأهمية الثقافية</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <div class="text-4xl mb-4 text-center">📖</div>
+                        <h3 class="text-xl font-bold text-navy-800 mb-4 text-center">القرآن الكريم</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            كان للخط العربي دور محوري في حفظ وتدوين القرآن الكريم، حيث استخدمت أجمل الخطوط لنسخ المصحف الشريف.
+                        </p>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <div class="text-4xl mb-4 text-center">🏛️</div>
+                        <h3 class="text-xl font-bold text-navy-800 mb-4 text-center">العمارة الإسلامية</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            زينت الخطاطة المساجد والقصور والمدن الإسلامية، حيث كانت وسيلة للتعبير عن الجمال والإيمان.
+                        </p>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <div class="text-4xl mb-4 text-center">🎨</div>
+                        <h3 class="text-xl font-bold text-navy-800 mb-4 text-center">الفن الإسلامي</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            تطورت الخطاطة إلى فن مستقل له قواعده وأسسه، وأصبحت رمزاً للهوية الإسلامية والثقافية.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Learning Benefits -->
+        <section class="mb-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-navy-800 mb-12 text-center script-thuluth">فوائد تعلم الخط العربي</h2>
+                
+                <div class="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-2xl p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-bold text-navy-800 mb-4">🧠 فوائد عقلية</h3>
+                            <ul class="space-y-3 text-gray-700">
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <span>تحسين التركيز والانتباه</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <span>تنمية الصبر والمثابرة</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <span>تطوير المهارات الحركية الدقيقة</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <span>تعزيز الذاكرة البصرية</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-xl font-bold text-navy-800 mb-4">❤️ فوائد نفسية</h3>
+                            <ul class="space-y-3 text-gray-700">
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <span>الاسترخاء وتقليل التوتر</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <span>تعزيز الثقة بالنفس</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <span>الشعور بالإنجاز والفخر</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <span>تواصل مع التراث الثقافي</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action -->
+        <section>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-2xl shadow-lg p-8 text-center">
+                    <h3 class="text-2xl font-bold text-navy-800 mb-4 script-thuluth">ابدأ رحلتك الآن</h3>
+                    <p class="text-gray-600 mb-6 max-w-2xl mx-auto">
+                        اكتشف جمال الخط العربي وتعلم فنونه خطوة بخطوة مع منصتنا التعليمية المتكاملة
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <a href="scripts.html" class="px-8 py-3 bg-navy-800 text-white rounded-lg font-bold hover:bg-navy-700 transition-colors">
+                            اختر خطك المفضل
+                        </a>
+                        <a href="index.html" class="px-8 py-3 bg-gray-200 text-gray-700 rounded-lg font-bold hover:bg-gray-300 transition-colors">
+                            تعرف على المنصة
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-6">
+                    <img src="resources/logo.png" alt="خط" class="h-12 w-12 mr-3">
+                    <span class="text-2xl font-bold script-thuluth">خط</span>
+                </div>
+                <p class="text-gray-300 mb-6">
+                    منصة تعليم الخط العربي - حيث يلتقي التقليد بالتكنولوجيا
+                </p>
+                <div class="border-t border-gray-600 pt-6">
+                    <p class="text-gray-400">
+                        © 2024 منصة خط. جميع الحقوق محفوظة. تصميم: خديجة، سارة، مرام، حنان، عبق
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
